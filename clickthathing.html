@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>click tha thing</title>
+    <style>
+        /* --- 2000s web aesthetic with lowercase tone --- */
+        body {
+            background-color: #ff00ff; 
+            background-image: radial-gradient(#00ffff 20%, transparent 20%), radial-gradient(#ffff00 20%, transparent 20%);
+            background-size: 15px 15px;
+            background-position: 0 0, 7.5px 7.5px;
+            color: #00ff00; 
+            font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+            margin: 10px;
+            padding: 10px;
+            text-transform: lowercase;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #ffff00;
+            text-shadow: 4px 4px #ff0000;
+            margin: 5px;
+            animation: wiggle 0.3s infinite alternate;
+        }
+
+        .subtitle {
+            color: #00ffff;
+            background: #000000;
+            font-size: 1.3rem;
+            display: inline-block;
+            padding: 5px;
+            border: 3px dashed #ff0000;
+        }
+
+        marquee {
+            background: #0000ff;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 4px ridge #ffff00;
+            padding: 5px;
+            margin: 15px 0;
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(-2deg) scale(1); }
+            100% { transform: rotate(3deg) scale(1.05); }
+        }
+
+        .container {
+            border: 10px double #00ff00;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 1100px;
+        }
+
+        #setup-zone {
+            background: #00ffff;
+            border: 5px outset #ff00ff;
+            padding: 20px;
+            color: #000000;
+        }
+
+        .controls {
+            margin-top: 15px;
+            background: #ffff00;
+            padding: 10px;
+            border: 3px dotted #ff0000;
+            display: inline-block;
+        }
+
+        label {
+            font-weight: bold;
+            color: #000;
+        }
+
+        button {
+            font-family: "Comic Sans MS", sans-serif;
+            background: #ff0000;
+            color: #ffff00;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 4px outset #ffffff;
+            padding: 5px 15px;
+            cursor: pointer;
+            text-transform: lowercase;
+        }
+
+        button:active {
+            border-style: inset;
+        }
+
+        #start-btn {
+            background: #00ff00;
+            color: #000000;
+            font-size: 1.8rem;
+            margin-top: 15px;
+            width: 100%;
+            animation: wiggle 0.5s infinite alternate;
+        }
+
+        #paintCanvas {
+            background: #ffffff;
+            cursor: crosshair;
+            border: 5px inset #888;
+            touch-action: none;
+        }
+
+        #game-zone {
+            display: none;
+            grid-template-columns: 260px 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .custom-panel {
+            background: #330033;
+            border: 4px groove #00ffff;
+            padding: 10px;
+            text-align: left;
+            height: 480px;
+            overflow-y: scroll;
+        }
+
+        .custom-panel h3 {
+            color: #ffff00;
+            text-align: center;
+            text-decoration: underline;
+        }
+
+        .edit-group {
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #ff00ff;
+            padding-bottom: 8px;
+        }
+
+        .edit-group label {
+            color: #00ff00;
+            display: block;
+        }
+
+        .sidebar-input {
+            width: 90%;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #ffff00;
+            font-family: "Comic Sans MS", sans-serif;
+            padding: 4px;
+            text-transform: lowercase;
+        }
+
+        .clicker-box {
+            background: #000033;
+            border: 6px ridge #ff0000;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #fricker-object {
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        #fricker-object:active {
+            transform: scale(0.85) rotate(-5deg);
+        }
+
+        .score-display {
+            font-size: 2.2rem;
+            color: #ffff00;
+            font-weight: bold;
+            text-shadow: 2px 2px #ff00ff;
+        }
+
+        .score-display .sub-stat {
+            font-size: 1.1rem;
+            color: #00ffff;
+            text-shadow: none;
+        }
+
+        .upgrades-box {
+            background: #003300;
+            border: 5px dashed #ffff00;
+            padding: 10px;
+            height: 480px;
+            overflow-y: scroll;
+        }
+
+        .upgrades-box h3 {
+            color: #ff00ff;
+            text-align: center;
+        }
+
+        .upgrade-item {
+            background: #000000;
+            border: 3px ridge #00ff00;
+            padding: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .upgrade-item.disabled {
+            opacity: 0.3;
+            background: #222;
+            border-color: #555;
+            pointer-events: none;
+        }
+
+        .up-info h4 {
+            margin: 0;
+            color: #00ffff;
+            font-size: 1.1rem;
+        }
+        
+        .up-info p {
+            margin: 2px 0;
+            font-size: 0.85rem;
+            color: #ffffff;
+        }
+
+        .upgrade-item button {
+            background: #ffff00;
+            color: #000000;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .click-spark {
+            position: absolute;
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 2rem;
+            text-shadow: 2px 2px #ffff00;
+            pointer-events: none;
+            animation: explode 0.4s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.6) rotate(45deg); }
+        }
+
+        .falling-lane {
+            position: fixed;
+            top: 0;
+            width: 120px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        #lane-left { left: 5px; }
+        #lane-right { right: 5px; }
+
+        .falling-clone {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            animation: fallDown linear forwards;
+            border: 2px solid yellow;
+        }
+
+        @keyframes fallDown {
+            0% { transform: translateY(-100px) rotate(0deg); }
+            100% { transform: translateY(105vh) rotate(720deg); }
+        }
+
+        #rebirth-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #ff0000, #000000);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #rebirth-overlay h2 {
+            font-size: 3rem;
+            color: #ffff00;
+            text-shadow: 3px 3px #000;
+            animation: wiggle 0.2s infinite alternate;
+        }
+
+        #rebirth-btn {
+            font-size: 2.5rem;
+            background: #00ff00;
+            color: #000;
+            padding: 20px 40px;
+            border: 10px outset #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lane-left" class="falling-lane"></div>
+    <div id="lane-right" class="falling-lane"></div>
+
+    <div class="container">
+        <h1>click your thing maker</h1>
+        <p class="subtitle">choose your destiny</p>
+        
+        <marquee scrollamount="8">tha thing u click</marquee>
+
+        <div id="setup-zone">
+            <h3 style="margin-top:0; color: #ff0000; font-size: 1.5rem;">draw sprite object below</h3>
+            <canvas id="paintCanvas" width="250" height="250"></canvas>
+            
+            <div class="controls">
+                <label>color: <input type="color" id="colorWheel" value="#ff0000"></label>
+                <label style="margin-left:10px;">size: 
+                    <select id="brushSize">
+                        <option value="4">thin</option>
+                        <option value="12" selected>medium</option>
+                        <option value="24">thick</option>
+                        <option value="45">mega brush</option>
+                    </select>
+                </label>
+                <button id="eraserBtn" style="margin-left:10px;">eraser tool</button>
+                <button id="clearBtn" style="background:#000; color:#fff;">wipe clean</button>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <label>name counter unit: </label>
+                <input type="text" id="clickerName" value="points mania">
+            </div>
+
+            <button id="start-btn">load click engine now</button>
+        </div>
+
+        <div id="game-zone">
+            <div id="rebirth-overlay">
+                <h2>max score reached</h2>
+                <button id="rebirth-btn">rebirth now</button>
+            </div>
+
+            <div class="custom-panel">
+                <h3>hack panel</h3>
+                <div class="edit-group">
+                    <label>edit points string name:</label>
+                    <input type="text" id="livePointsName" class="sidebar-input" value="clicks">
+                </div>
+                <div id="live-upgrade-inputs"></div>
+            </div>
+            
+            <div class="clicker-box" id="click-box-container">
+                <div class="score-display">
+                    <span id="score-val">0</span> <br>
+                    <span id="object-title" style="color: #00ff00;">points mania</span>
+                    <div class="sub-stat" id="fps-val">points/sec: 0</div>
+                    <div class="sub-stat" style="color:#ff0000; display:none; font-weight:bold;" id="rebirth-val">rebirth lvl: 0</div>
+                </div>
+                <img id="fricker-object" alt="sprite content file" width="220" height="220" />
+            </div>
+
+            <div class="upgrades-box">
+                <h3>thj upgrades</h3>
+                <div id="upgrades-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        const colorWheel = document.getElementById('colorWheel');
+        const brushSize = document.getElementById('brushSize');
+        const eraserBtn = document.getElementById('eraserBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let painting = false;
+        let isEraser = false;
+        let globalSpriteDataUrl = '';
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        function startPosition(e) { painting = true; draw(e); }
+        function endPosition() { painting = false; ctx.beginPath(); }
+
+        function draw(e) {
+            if (!painting) return;
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            ctx.lineWidth = brushSize.value;
+            ctx.lineCap = 'round';
+            ctx.lineTo(clientX - rect.left, clientY - rect.top);
+            ctx.strokeStyle = isEraser ? '#ffffff' : colorWheel.value;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(clientX - rect.left, clientY - rect.top);
+        }
+
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', endPosition);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseleave', endPosition);
+        canvas.addEventListener('touchstart', (e) => { startPosition(e); e.preventDefault(); });
+        canvas.addEventListener('touchend', endPosition);
+        canvas.addEventListener('touchmove', (e) => { draw(e); e.preventDefault(); });
+
+        eraserBtn.addEventListener('click', () => {
+            isEraser = !isEraser;
+            eraserBtn.style.background = isEraser ? '#000000' : '#ff0000';
+            eraserBtn.style.color = isEraser ? '#ff0000' : '#ffff00';
+            eraserBtn.innerText = isEraser ? 'draw mode' : 'eraser tool';
+        });
+        clearBtn.addEventListener('click', () => {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+
+        let fallingEngineStarted = false;
+        function startFallingLaneEngine() {
+            if (fallingEngineStarted) return;
+            fallingEngineStarted = true;
+            const leftLane = document.getElementById('lane-left');
+            const rightLane = document.getElementById('lane-right');
+
+            setInterval(() => {
+                createClone(leftLane);
+                createClone(rightLane);
+            }, 1000);
+        }
+
+        function createClone(parentLane) {
+            const img = document.createElement('img');
+            img.src = globalSpriteDataUrl;
+            img.className = 'falling-clone';
+            
+            const duration = Math.random() * 3 + 4;
+            img.style.left = `${Math.random() * 60}px`;
+            img.style.animationDuration = `${duration}s`;
+
+            parentLane.appendChild(img);
+            setTimeout(() => img.remove(), duration * 1000);
+        }
+
+        let audioCtx = null;
+        let gameStartTime = 0;
+
+        function playStructuredSong() {
+            if (audioCtx) return; 
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            gameStartTime = audioCtx.currentTime;
+            
+            let tempo = 140; 
+            let sixteenthNoteTime = (60 / tempo) / 4;
+            let startTime = audioCtx.currentTime + 0.1;
+            let currentStep = 0;
+
+            let bufferSize = audioCtx.sampleRate * 0.4;
+            let noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            let output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2 - 1; }
+
+            const rootScale = [261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 466.16, 523.25]; 
+            let baseMelody = [0, 2, 4, 3, 2, 5, 4, 1, 6, 4, 3, 5, 2, 1, 0, 7];
+            let activeMelody = [...baseMelody];
+            let waveType = 'square'; 
+
+            function synthKick(time) {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(150, time);
+                osc.frequency.exponentialRampToValueAtTime(40, time + 0.1);
+                gain.gain.setValueAtTime(0.7, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+                osc.start(time); osc.stop(time + 0.13);
+            }
+
+            function synthSnare(time) {
+                let noiseSrc = audioCtx.createBufferSource();
+                noiseSrc.buffer = noiseBuffer;
+                let filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass'; filter.frequency.value = 1200;
+                let gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.15, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+                noiseSrc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                noiseSrc.start(time); noiseSrc.stop(time + 0.16);
+            }
+
+            function synthMelody(time, noteIndex) {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = waveType;
+                
+                let frequency = rootScale[noteIndex % rootScale.length];
+                if (noteIndex > 4) frequency *= 1.5; 
+
+                osc.frequency.setValueAtTime(frequency, time);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                
+                gain.gain.setValueAtTime(0.05, time);
+                gain.gain.linearRampToValueAtTime(0.02, time + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+                
+                osc.start(time); osc.stop(time + 0.2);
+            }
+
+            function scheduler() {
+                while (startTime < audioCtx.currentTime + 0.1) {
+                    if (currentStep % 4 === 0) synthKick(startTime);
+                    if (currentStep % 8 === 4) synthSnare(startTime);
+                    
+                    if (currentStep % 2 === 0) {
+                        let melodyIdx = activeMelody[Math.floor(currentStep / 2) % activeMelody.length];
+                        synthMelody(startTime, melodyIdx);
+                    }
+                    startTime += sixteenthNoteTime;
+                    currentStep++;
+                }
+                setTimeout(scheduler, 25);
+            }
+            scheduler();
+        }
+
+        let score = 0;
+        let pointsPerSecond = 0;
+        let clickPower = 1;
+        let rebirths = 0;
+        let pointsName = "points mania";
+
+        const shopUpgrades = [
+            { id: 'up1', name: "the worst thing", cost: 15, baseCost: 15, cps: 0.2, cPower: 0, count: 0, desc: "slight pixel generation helper" },
+            { id: 'up2', name: "click tha thing!", cost: 100, baseCost: 100, cps: 1.0, cPower: 0, count: 0, desc: "automated standard clicks" },
+            { id: 'up3', name: "clicking the thing", cost: 500, baseCost: 500, cps: 0, cPower: 1, count: 0, desc: "adds +1 value to your clicks" },
+            { id: 'up4', name: "clicking finger", cost: 1200, baseCost: 1200, cps: 4.5, cPower: 0, count: 0, desc: "draws extra background points" },
+            { id: 'up5', name: "fast gud clicks dood", cost: 8000, baseCost: 8000, cps: 15.0, cPower: 2, count: 0, desc: "optimized click buffer stack" }
+        ];
+
+        const setupZone = document.getElementById('setup-zone');
+        const gameZone = document.getElementById('game-zone');
+        const startBtn = document.getElementById('start-btn');
+        const frickerObj = document.getElementById('fricker-object');
+        const scoreVal = document.getElementById('score-val');
+        const fpsVal = document.getElementById('fps-val');
+        const objectTitle = document.getElementById('object-title');
+        const livePointsName = document.getElementById('livePointsName');
+        const clickerNameInput = document.getElementById('clickerName');
+        const upgradesListContainer = document.getElementById('upgrades-list');
+        const liveUpgradeInputsContainer = document.getElementById('live-upgrade-inputs');
+
+        startBtn.addEventListener('click', () => {
+            globalSpriteDataUrl = canvas.toDataURL();
+            frickerObj.src = globalSpriteDataUrl;
+            pointsName = (clickerNameInput.value || "clicks").toLowerCase();
+            objectTitle.innerText = pointsName;
+            livePointsName.value = pointsName;
+
+            setupZone.style.display = 'none';
+            gameZone.style.display = 'grid';
+
+            initShop();
+            startFallingLaneEngine();
+            playStructuredSong(); 
+        });
+
+        livePointsName.addEventListener('input', () => {
+            pointsName = (livePointsName.value || "clicks").toLowerCase();
+            objectTitle.innerText = pointsName;
+        });
+
+        function initShop() {
+            upgradesListContainer.innerHTML = '';
+            liveUpgradeInputsContainer.innerHTML = '';
+
+            shopUpgrades.forEach((up) => {
+                const item = document.createElement('div');
+                item.className = 'upgrade-item disabled';
+                item.id = `item-${up.id}`;
+                item.innerHTML = `
+                    <div class="up-info">
+                        <h4 id="title-${up.id}">${up.name} [${up.count}]</h4>
+                        <p>${up.desc} (+${up.cps} cps, +${up.cPower} click)</p>
+                    </div>
+                    <button id="btn-${up.id}">buy for: ${up.cost}</button>
+                `;
+                upgradesListContainer.appendChild(item);
+
+                document.getElementById(`btn-${up.id}`).addEventListener('click', () => buyUpgrade(up.id));
+
+                const editGroup = document.createElement('div');
+                editGroup.className = 'edit-group';
+                editGroup.innerHTML = `
+                    <label>rename item:</label>
+                    <input type="text" id="input-rename-${up.id}" class="sidebar-input" value="${up.name}">
+                `;
+                liveUpgradeInputsContainer.appendChild(editGroup);
+
+                document.getElementById(`input-rename-${up.id}`).addEventListener('input', (e) => {
+                    up.name = e.target.value.toLowerCase() || "upgrade";
+                    document.getElementById(`title-${up.id}`).innerText = `${up.name} [${up.count}]`;
+                });
+            });
+        }
+
+        function updateUI() {
+            scoreVal.innerText = Math.floor(score);
+            fpsVal.innerText = `points/sec: ${pointsPerSecond.toFixed(1)}`;
+            
+            shopUpgrades.forEach(up => {
+                const el = document.getElementById(`item-${up.id}`);
+                const btn = document.getElementById(`btn-${up.id}`);
+                if(score >= up.cost) {
+                    el.classList.remove('disabled');
+                } else {
+                    el.classList.add('disabled');
+                }
+                btn.innerText = `buy for: ${Math.floor(up.cost)}`;
+                document.getElementById(`title-${up.id}`).innerText = `${up.name} [${up.count}]`;
+            });
+
+            if (score >= 1000000) {
+                document.getElementById('rebirth-overlay').style.display = 'flex';
+            }
+        }
+
+        function buyUpgrade(id) {
+            const up = shopUpgrades.find(u => u.id === id);
+            if (score >= up.cost) {
+                score -= up.cost;
+                up.count++;
+                up.cost = Math.floor(up.baseCost * Math.pow(1.15, up.count)); 
+                recalculateStats();
+                updateUI();
+            }
+        }
+
+        function recalculateStats() {
+            let totalCps = 0;
+            let totalPower = 1;
+            shopUpgrades.forEach(up => {
+                totalCps += up.count * up.cps;
+                totalPower += up.count * up.cPower;
+            });
+            const multiplier = 1 + (rebirths * 0.1); 
+            pointsPerSecond = totalCps * multiplier;
+            clickPower = totalPower * multiplier;
+        }
+
+        frickerObj.addEventListener('mousedown', (e) => {
+            score += clickPower;
+            createSpark(e);
+            updateUI();
+        });
+
+        function createSpark(e) {
+            const spark = document.createElement('div');
+            spark.className = 'click-spark';
+            spark.innerText = `+${Math.floor(clickPower)}`;
+            
+            const container = document.getElementById('click-box-container');
+            const rect = container.getBoundingClientRect();
+            
+            spark.style.left = `${e.clientX - rect.left - 10}px`;
+            spark.style.top = `${e.clientY - rect.top - 20}px`;
+            
+            container.appendChild(spark);
+            setTimeout(() => spark.remove(), 400);
+        }
+
+        let lastTime = performance.now();
+        function gameLoop(now) {
+            const delta = (now - lastTime) / 1000;
+            lastTime = now;
+            
+            if (pointsPerSecond > 0) {
+                score += pointsPerSecond * delta;
+                updateUI();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+
+        document.getElementById('rebirth-btn').addEventListener('click', () => {
+            rebirths++;
+            score = 0;
+            shopUpgrades.forEach(up => {
+                up.count = 0;
+                up.cost = up.baseCost;
+            });
+            recalculateStats();
+            document.getElementById('rebirth-val').style.display = 'block';
+            document.getElementById('rebirth-val').innerText = `rebirth lvl: ${rebirths}`;
+            document.getElementById('rebirth-overlay').style.display = 'none';
+            updateUI();
+        });
+    </script>
+</body>
+</html>
